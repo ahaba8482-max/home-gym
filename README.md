@@ -54,11 +54,12 @@ cd home-gym
 ### 2. Build APK (Debug)
 Di Android Studio atau terminal:
 ```bash
-# Menggunakan Gradle Wrapper (jika tersedia)
-./gradlew assembleDebug
+# Siapkan debug.keystore dari debug.keystore.base64 (wajib pada clone baru)
+base64 -d debug.keystore.base64 > debug.keystore
 
-# Atau menggunakan Gradle sistem
-gradle assembleDebug
+# Build APK Debug
+chmod +x gradlew
+./gradlew assembleDebug
 ```
 
 File APK hasil build akan berada di:
@@ -75,3 +76,48 @@ File APK rilis berada di:
 ```text
 app/build/outputs/apk/release/app-release.apk
 ```
+
+---
+
+## Build APK Otomatis di GitHub (Tanpa PC / Android Studio)
+
+GitHub menolak upload folder `.github/workflows/` jika diunggah lewat ZIP/OAuth tanpa izin `workflow`. Untuk mengatasinya:
+
+1. Upload seluruh file proyek **tanpa** folder `.github/workflows` terlebih dahulu (atau gunakan token dengan izin `workflow`).
+2. Di halaman repositori GitHub Anda, klik **Add file -> Create new file**.
+3. Isi nama file: `.github/workflows/build-apk.yml`
+4. Tempel konfigurasi berikut lalu klik **Commit changes**:
+
+```yaml
+name: Build Home Gym APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare debug keystore
+        run: base64 -d debug.keystore.base64 > debug.keystore
+      - name: Build Debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: home-gym-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+```
+
+5. Buka tab **Actions** di GitHub, pilih run terbaru, lalu unduh **home-gym-debug-apk** di bagian **Artifacts**.
+
