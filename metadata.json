@@ -1,0 +1,6 @@
+{
+  "name": "Home Gym",
+  "description": "Aplikasi latihan rumah dan gym offline yang aman sesuai kondisi tubuh, lengkap dengan panduan gerakan, timer istirahat, dan pengingat harian.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
